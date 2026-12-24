@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>মাদ্রাসায় শরিয়ত উল্লাহ্ নূরানী কিন্ডার গার্টেন — সাইন-ইন</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:#f4f4f4;color:#0a0a0a;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:24px;padding:34px 26px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+h1{font-size:1.25rem;line-height:1.5;margin:0 0 6px}p{color:#737373;line-height:1.7;margin:8px 0}
+button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;border:0;border-radius:999px;background:#0a0a0a;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;margin-top:22px;font-family:inherit}
+button:disabled{opacity:.55}.g{background:#fff;color:#0a0a0a;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+#msg{min-height:28px;font-weight:600;color:#0a0a0a}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>মাদ্রাসায় শরিয়ত উল্লাহ্ নূরানী কিন্ডার গার্টেন</h1>
+<p>মাদ্রাসা অটোমেশন অ্যাপে ঢুকতে আপনার গুগল অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।</p>
+<p>শুধু অনুমতি পাওয়া ইমেইল দিয়েই অ্যাপ চালানো যাবে।</p>
+<button id="btn"><span class="g">G</span> Google দিয়ে সাইন-ইন করুন</button>
+<p id="msg"></p>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyBJCGUGI6Vnt7xzaxAb0f1zjson2HAoevc",
+  authDomain:"baker-madrasa.firebaseapp.com",
+  projectId:"baker-madrasa",
+  storageBucket:"baker-madrasa.firebasestorage.app",
+  messagingSenderId:"759883810733",
+  appId:"1:759883810733:web:0464659e7dc2157ae44324"
+});
+var state=new URLSearchParams(location.search).get("state")||"";
+var btn=document.getElementById("btn"),msg=document.getElementById("msg");
+btn.onclick=async function(){
+  btn.disabled=true;msg.textContent="গুগল সাইন-ইন খোলা হচ্ছে…";
+  try{
+    var provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    var cred=await firebase.auth().signInWithPopup(provider);
+    var user=cred.user;
+    var idToken=await user.getIdToken();
+    msg.textContent="সাইন-ইন হয়েছে, অ্যাপে ফিরে যাচ্ছি…";
+    var frag=new URLSearchParams({
+      idToken:idToken,
+      refreshToken:user.refreshToken||"",
+      email:user.email||"",
+      uid:user.uid||"",
+      name:user.displayName||"",
+      state:state
+    });
+    location.href="madrasa://auth#"+frag.toString();
+  }catch(e){
+    btn.disabled=false;
+    msg.textContent="সাইন-ইন হয়নি। আবার চেষ্টা করুন। ("+(e.code||e.message||"")+")";
+  }
+};
+</script>
+</body>
+</html>
